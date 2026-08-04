@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  drupal:
+    image: drupal:10-apache
+    ports:
+      - "8080:80"
+    volumes:
+      - ./drupal:/var/www/html
+      - ./modules:/var/www/html/modules/custom
+    depends_on:
+      - db
+    environment:
+      DRUPAL_DATABASE_URL: mysql://drupal:drupal@db/drupal
+
+  db:
+    image: mysql:8.0
+    volumes:
+      - ./db_data:/var/lib/mysql
+    environment:
+      MYSQL_DATABASE: drupal
+      MYSQL_USER: drupal
+      MYSQL_PASSWORD: drupal
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: drupal
+      PMA_PASSWORD: drupal
+    depends_on:
+      - db
